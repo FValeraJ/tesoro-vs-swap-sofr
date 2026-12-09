@@ -26,31 +26,38 @@ swap = np.interp(t, ult["plazo"], ult["swap_sa"])
 # Historia: Tesoro − swap (positivo = el Tesoro paga más)
 w = -pd.read_csv(SALIDA / "spread_swap_tesoro.csv", index_col=0, parse_dates=True)
 
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.6), gridspec_kw={"width_ratios": [1, 1.3]})
-a1.plot(t, tesoro, color="#1f4e79", lw=2.2, label="Bono del Tesoro")
-a1.plot(t, swap, color="#bc6c25", lw=2.2, label="Swap SOFR")
+FUENTE = ("Fuente: Eris Innovations (curva swap SOFR de cierre), TreasuryDirect FedInvest (curva del Tesoro propia). "
+          "Swap convertido a base semestral. Cálculos propios.")
+
+# 1. Las dos curvas hoy
+fig, a1 = plt.subplots(figsize=(9, 4.8))
+a1.plot(t, tesoro, color="#1f4e79", lw=2.4, label="Bono del Tesoro")
+a1.plot(t, swap, color="#bc6c25", lw=2.4, label="Swap SOFR")
 a1.fill_between(t, swap, tesoro, color="#1f4e79", alpha=0.08)
-for x in (10, 30):
+for x in (2, 10, 30):
     i = np.argmin(abs(t - x))
-    a1.annotate(f"+{(tesoro[i] - swap[i]) * 100:.0f} pb", (x, (tesoro[i] + swap[i]) / 2),
-                ha="center", va="center", fontsize=9, fontweight="bold", color="#1f4e79")
+    a1.annotate(f"+{(tesoro[i] - swap[i]) * 100:.0f} pb", (t[i], (tesoro[i] + swap[i]) / 2),
+                xytext=(14, 0) if x == 2 else (0, 0), textcoords="offset points",
+                ha="right" if x == 30 else ("left" if x == 2 else "center"), va="center", fontsize=10,
+                fontweight="bold", color="#1f4e79")
 a1.set_xlabel("Años")
 a1.set_ylabel("Tasa (%)")
-a1.set_title(f"Las dos curvas al {ult['fecha'].iloc[0]:%d-%m-%Y}", fontsize=10)
-a1.legend(fontsize=9, loc="lower right")
+a1.set_title(f"El gobierno de EE. UU. paga más que un swap al mismo plazo ({ult['fecha'].iloc[0]:%d-%m-%Y})")
+a1.legend(fontsize=9.5, loc="lower right")
+estilo.pie(fig, FUENTE)
+fig.savefig(SALIDA / "tesoro_vs_swap_hoy.png")
+plt.close(fig)
 
-for plazo, color in [("2", "#7fb7be"), ("10", "#1f4e79"), ("30", "#bc6c25")]:
-    a2.plot(w.index, w[plazo], color=color, lw=1.8, label=f"{plazo} años")
+# 2. La diferencia en el tiempo
+fig, a2 = plt.subplots(figsize=(9, 4.8))
+for plazo, color in [("30", "#bc6c25"), ("10", "#1f4e79"), ("2", "#7fb7be")]:
+    a2.plot(w.index, w[plazo], color=color, lw=2, label=f"{plazo} años")
     a2.annotate(f"+{w[plazo].iloc[-1]:.0f} pb", (w.index[-1], w[plazo].iloc[-1]), xytext=(6, 0),
-                textcoords="offset points", va="center", fontsize=9, color=color)
+                textcoords="offset points", va="center", fontsize=9.5, color=color)
 a2.axhline(0, color="#888", lw=0.8)
 a2.set_ylabel("Tesoro − swap (pb)")
-a2.set_title("Cuánto paga de más el Tesoro, por plazo", fontsize=10)
-a2.legend(fontsize=9, loc="upper left")
-
-fig.suptitle("El gobierno de EE. UU. paga más que un swap al mismo plazo",
-             x=0.02, y=1.03, ha="left", fontweight="bold")
-estilo.pie(fig, "Fuente: Eris Innovations (curva swap SOFR de cierre), TreasuryDirect FedInvest (curva del Tesoro propia). "
-           "Swap convertido a base semestral. Cálculos propios.")
-fig.savefig(SALIDA / "spread_swap_tesoro.png")
+a2.set_title("Cuánto paga de más el Tesoro frente al swap, desde 2020")
+a2.legend(fontsize=9.5, loc="upper left")
+estilo.pie(fig, FUENTE)
+fig.savefig(SALIDA / "tesoro_vs_swap_historia.png")
 plt.close(fig)
