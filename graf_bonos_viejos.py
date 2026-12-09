@@ -54,3 +54,35 @@ ax.legend(fontsize=8.5, loc="lower right")
 estilo.pie(fig, FUENTE)
 fig.savefig(SALIDA / "bonos_viejos.png")
 plt.close(fig)
+
+
+# --- Formato Musto, Nini y Schwarz (2018): pares nota/bono con el mismo vencimiento ---
+n = r[r["tipo"] == "nota"][["fecha", "vencimiento", "rendimiento"]]
+b = r[r["tipo"] == "bono"][["fecha", "vencimiento", "rendimiento"]]
+pares = n.merge(b, on=["fecha", "vencimiento"], suffixes=("_nota", "_bono"))
+pares["dif_pb"] = (pares["rendimiento_nota"] - pares["rendimiento_bono"]) * 1e4
+pares.to_csv(SALIDA / "pares_nota_bono.csv", index=False)
+promedio = pares.groupby("fecha")["dif_pb"].mean()
+par_2036 = pares[pares["vencimiento"] == "2036-02-15"].set_index("fecha")["dif_pb"]
+par_2036.index = par_2036.index.to_period("M").to_timestamp()  # cada cierre se dibuja en su mes
+
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2), gridspec_kw={"width_ratios": [2.2, 1]})
+a1.plot(promedio.index, promedio.values, color="#1f4e79", lw=1.6)
+a1.axhline(0, color="#888", lw=0.8)
+a1.set_title("Promedio de todos los pares con el mismo vencimiento", fontsize=10)
+a1.set_ylabel("Rendimiento nota − rendimiento bono (pb)")
+a1.text(0.01, 0.97, "Arriba de cero: el bono rinde menos (está más caro)",
+        transform=a1.transAxes, va="top", fontsize=8.5, color="#555")
+a2.plot(par_2036.index, par_2036.values, color="#c0392b", lw=1.8, marker="o", ms=3)
+a2.axhline(0, color="#888", lw=0.8)
+a2.set_title("El par que vence el 15-feb-2036", fontsize=10)
+import matplotlib.dates as mdates
+a2.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[2, 5, 8, 11]))
+a2.xaxis.set_major_formatter(mdates.DateFormatter("%b-%y"))
+a2.tick_params(axis="x", rotation=0, labelsize=8)
+fig.suptitle("Nota y bono del Tesoro con el mismo vencimiento: cuánto rinde de más la nota",
+             x=0.02, y=1.03, ha="left", fontweight="bold")
+estilo.pie(fig, "Fuente: TreasuryDirect FedInvest, cierres de mes. Formato de Musto, Nini y Schwarz (2018). "
+           "Cálculos propios.")
+fig.savefig(SALIDA / "pares_nota_bono.png")
+plt.close(fig)
