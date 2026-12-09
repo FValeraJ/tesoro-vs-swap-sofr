@@ -1,7 +1,11 @@
-# Banco de tesorería — Módulo 1: la curva del dólar
+# ¿Qué tan bien se puede armar la curva del Tesoro con todo el mercado?
 
-Un banco ficticio en dólares, construido módulo por módulo con datos públicos.
-Este primer módulo arma la curva de tasas que usan todos los demás (NII/EVE, FTP, VaR).
+[![pruebas](https://github.com/FValeraJ/banco-tesoreria/actions/workflows/pruebas.yml/badge.svg)](https://github.com/FValeraJ/banco-tesoreria/actions/workflows/pruebas.yml)
+
+**La curva del dólar título por título, 2010–2026, validada contra la de la Reserva Federal y comparada con la curva swap SOFR.**
+
+La curva par oficial del Tesoro usa solo los títulos recién emitidos. Quise ver qué pasa si
+se usan los ~300 títulos que se negocian, y si el resultado se parece a lo que publica la Fed.
 
 ## Qué hace
 
@@ -69,6 +73,12 @@ pip install -r requirements.txt
 python run_curva.py      # ~1 minuto
 pytest                   # 7 pruebas
 ```
+
+## Lo que sigue
+
+Esta curva es la base para otras preguntas que me interesan: cuánto cambia el margen de un
+banco cuando se mueven las tasas, cómo se le pone precio de fondeo a cada producto y cuánto
+riesgo de mercado acumula un balance.
 
 ## Referencias
 
