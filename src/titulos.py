@@ -9,8 +9,10 @@ Convenciones del mercado de Treasuries:
 """
 from __future__ import annotations
 
+import calendar
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -29,12 +31,20 @@ class Titulo:
         return self.tipo == "letra" or self.cupon == 0
 
 
+def _restar_meses(d: date, meses: int) -> date:
+    """Resta meses ajustando al último día del mes si hace falta (como DateOffset)."""
+    total = d.year * 12 + (d.month - 1) - meses
+    y, m = divmod(total, 12)
+    m += 1
+    return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
+
+
+@lru_cache(maxsize=200_000)
 def fechas_cupon(t: Titulo, fecha_valor: date) -> list[date]:
     """Fechas de pago desde el vencimiento hacia atrás, cada 6 meses, hasta pasar fecha_valor."""
-    venc = pd.Timestamp(t.vencimiento)
     fechas, k = [], 0
     while True:
-        f = (venc - pd.DateOffset(months=6 * k)).date()
+        f = _restar_meses(t.vencimiento, 6 * k)
         fechas.append(f)
         if f <= fecha_valor:
             break

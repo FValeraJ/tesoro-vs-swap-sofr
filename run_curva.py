@@ -35,9 +35,12 @@ def cargar_precios(ruta="data/fedinvest_cierres_mes_2010_2026.csv"):
 
 
 def titulos_del_dia(df, fv):
-    """Filtros: más de 30 días al vencimiento (las letras a días son poco representativas)."""
+    """Filtros al estilo Gürkaynak-Sack-Wright: fuera lo que vence en menos de 3 meses
+    (precio dominado por liquidez de fin de vida) y las notas/bonos con menos de 1 año,
+    cuyo último cupón los vuelve casi letras pero cotizan en 1/32 y meten ruido."""
     d = df[(df["fecha"] == fv)].copy()
-    d = d[[(v - fv).days > 30 for v in d["vencimiento"]]]
+    dias = np.array([(v - fv).days for v in d["vencimiento"]])
+    d = d[(dias > 91) & ((d["tipo"] == "letra") | (dias > 365))]
     titulos = [Titulo(r.cusip, r.tipo, r.cupon, r.vencimiento) for r in d.itertuples()]
     return titulos, d["fin_de_dia"].tolist(), d
 
@@ -170,7 +173,7 @@ def main():
     ax.set_ylabel("Tasa cero (%)")
     ax.set_title("Los seis escenarios de Basilea para el riesgo de tasa del balance")
     ax.legend(fontsize=8, ncol=2)
-    estilo.pie(fig, FUENTE + " Choques USD de la recalibración BCBS d578 (2024): paralelo 200, corto 300, largo 225 pb.")
+    estilo.pie(fig, FUENTE + "\nChoques USD de la recalibración BCBS d578 (2024): paralelo 200, corto 300, largo 225 pb.")
     fig.savefig(SALIDA / "escenarios_basilea.png")
     plt.close(fig)
     tabla_choques = choques_basilea([0.25, 1, 2, 5, 10, 20, 30]).round(3)

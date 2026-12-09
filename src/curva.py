@@ -48,11 +48,19 @@ def a_semestral(tasa_continua):
 
 def par(t, parametros):
     """Rendimiento par semestral para un bono a t años según la curva."""
-    pagos = np.arange(0.5, t + 1e-9, 0.5)
-    if len(pagos) == 0:
+    if t <= 0.5:
         return a_semestral(svensson(t, *parametros))
-    df = factor_descuento(pagos, parametros)
-    return 2 * (1 - df[-1]) / df.sum()
+
+    def _par_exacto(n):  # n semestres completos, el caso que define la curva par
+        df = factor_descuento(0.5 * np.arange(1, n + 1), parametros)
+        return 2 * (1 - df[-1]) / df.sum()
+
+    # Entre fechas de cupón se interpola: así no aparecen dientes por periodos incompletos.
+    n = int(np.floor(t * 2 + 1e-9))
+    peso = t * 2 - n
+    if peso < 1e-9:
+        return _par_exacto(n)
+    return (1 - peso) * _par_exacto(n) + peso * _par_exacto(n + 1)
 
 
 def preparar(titulos: list[Titulo], precios_limpios, fecha_valor: date) -> dict:
@@ -60,13 +68,19 @@ def preparar(titulos: list[Titulo], precios_limpios, fecha_valor: date) -> dict:
     sucios = np.array([p + cupon_corrido(t, fecha_valor) for t, p in zip(titulos, precios_limpios)])
     rends = np.array([rendimiento(t, fecha_valor, p) for t, p in zip(titulos, precios_limpios)])
     durs = np.array([duracion_modificada(t, fecha_valor, y) for t, y in zip(titulos, rends)])
-    return {"tablas": [flujos(t, fecha_valor) for t in titulos], "sucios": sucios,
-            "rendimientos": rends, "escala": np.maximum(durs, 0.02) * sucios,
+    tablas = [flujos(t, fecha_valor) for t in titulos]
+    largos = np.array([len(t) for t, _ in tablas])
+    return {"tablas": tablas, "sucios": sucios,
+            "plazos_todos": np.concatenate([t for t, _ in tablas]),
+            "montos_todos": np.concatenate([m for _, m in tablas]),
+            "inicios": np.r_[0, np.cumsum(largos)[:-1]],
+            "rendimientos": rends, "duraciones": durs, "escala": np.maximum(durs, 0.02) * sucios,
             "plazo": np.array([(t.vencimiento - fecha_valor).days / 365 for t in titulos])}
 
 
 def precios_modelo(prep: dict, parametros) -> np.ndarray:
-    return np.array([np.sum(m * factor_descuento(t, parametros)) for t, m in prep["tablas"]])
+    vp = prep["montos_todos"] * factor_descuento(prep["plazos_todos"], parametros)
+    return np.add.reduceat(vp, prep["inicios"])
 
 
 def ajustar_svensson(prep: dict, robusto: bool = True, inicio=None) -> np.ndarray:
@@ -92,10 +106,16 @@ def ajustar_svensson(prep: dict, robusto: bool = True, inicio=None) -> np.ndarra
     return mejor.x
 
 
-def residuos_pb(titulos, precios_limpios, fecha_valor, parametros, prep=None) -> np.ndarray:
-    """Rendimiento observado menos rendimiento según la curva (pb). Positivo = título barato."""
+def residuos_pb(titulos, precios_limpios, fecha_valor, parametros, prep=None, exacto=False) -> np.ndarray:
+    """Rendimiento observado menos rendimiento según la curva (pb). Positivo = título barato.
+
+    Por defecto usa la aproximación de primer orden (error de precio / (precio × duración)),
+    que difiere del cálculo exacto en centésimas de pb para errores de pocos pb.
+    """
     prep = prep or preparar(titulos, precios_limpios, fecha_valor)
     modelo = precios_modelo(prep, parametros)
+    if not exacto:
+        return (modelo - prep["sucios"]) / prep["escala"] * 1e4
     salida = []
     for t, sucio_modelo, y_obs in zip(titulos, modelo, prep["rendimientos"]):
         limpio_modelo = sucio_modelo - cupon_corrido(t, fecha_valor)
