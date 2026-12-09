@@ -33,6 +33,27 @@ Lo que la curva no explica también dice algo:
 - **La punta de 30 años** difiere más de la Fed. La Fed excluye los bonos a 20 años y
   los recién emitidos; aquí entran todos, así que el tramo largo pesa distinto.
 
+## Tesoro contra swap SOFR
+
+Con la curva del Tesoro armada, la comparé con la curva swap SOFR de cierre que publica
+Eris Innovations (bolsa regulada por la CFTC; sus futuros de swaps cotizan en CME).
+
+- **Validación de la curva swap:** contra Chatham Financial en tres fechas y ocho plazos,
+  la diferencia va de 0 a 2.3 pb.
+- **Ajuste de convención:** el swap paga anual con base Actual/360; lo llevé a base
+  semestral para compararlo con el rendimiento par del Tesoro.
+- **Resultado al 30-11-2026:** el Tesoro rinde más que el swap a todos los plazos:
+  +14 pb a 2 años, +40 pb a 10 y +63 pb a 30.
+
+![Tesoro vs swap hoy](outputs/tesoro_vs_swap_hoy.png)
+![Tesoro vs swap en el tiempo](outputs/tesoro_vs_swap_historia.png)
+
+Referencias: Jermann (2020), *Negative Swap Spreads and Limited Arbitrage*, Review of
+Financial Studies; Du, Hébert y Li (2023), *Intermediary Balance Sheets and the Treasury
+Yield Curve*, Journal of Financial Economics.
+
+Los datos de Eris no se incluyen en el repositorio; `src/bajar_eris.py` los descarga.
+
 ## Gráficos
 
 - `outputs/curva_todo_el_mercado.png`: todos los títulos y la curva ajustada.
@@ -56,3 +77,7 @@ pytest                   # 7 pruebas
 - BCBS (2016), *Interest rate risk in the banking book*; BCBS d578 (2024), recalibración de choques.
 
 Fuentes de datos en `data/FUENTES.md`. Solo datos públicos.
+
+---
+
+© 2026 Freddy A. Valera Jiménez. Todos los derechos reservados. Puedes leer y citar este trabajo con atribución; para copiarlo o reutilizarlo, ver [LICENSE](LICENSE).
