@@ -44,17 +44,41 @@ Eris Innovations (bolsa regulada por la CFTC; sus futuros de swaps cotizan en CM
 
 - **Validación de la curva swap:** contra Chatham Financial en tres fechas y ocho plazos,
   la diferencia va de 0 a 2.3 pb.
-- **Ajuste de convención:** el swap paga anual con base Actual/360; lo llevé a base
-  semestral para compararlo con el rendimiento par del Tesoro.
+- **Ajuste de convención:** el swap paga anual con base Actual/360 y el Tesoro es semestral
+  con base Actual/Actual. Primero llevé la tasa swap a base anual de 365 días
+  (× 365/360) y después a capitalización semestral. A estas tasas, el conteo de días
+  solo mueve el número unos 6 pb; los resultados ya lo incluyen.
 - **Resultado al 30-11-2026:** el Tesoro rinde más que el swap a todos los plazos:
   +14 pb a 2 años, +40 pb a 10 y +63 pb a 30.
 
 ![Tesoro vs swap hoy](outputs/tesoro_vs_swap_hoy.png)
 ![Tesoro vs swap en el tiempo](outputs/tesoro_vs_swap_historia.png)
 
+### Por qué pasa
+
+La explicación que más se repite es el costo de balance: desde la crisis de 2008, cargar
+un bono del Tesoro le cuesta capital a un banco y un swap casi no, así que el bono tiene
+que pagar más (Jermann, 2020; Du, Hébert y Li, 2023).
+
+En el tramo largo hay un factor más. Los fondos de pensiones y las aseguradoras necesitan
+cubrir pasivos de muy larga duración y lo hacen recibiendo tasa fija en swaps. Esa demanda,
+junto con el mismo costo de balance de los bancos, empuja hacia abajo la tasa swap a
+30 años (Klingler y Sundaresan, 2019). Ayuda a entender por qué la brecha es mayor a
+30 años que a 10. Este punto me lo hizo notar un comentario al post.
+
+### Una aclaración sobre el precio de un préstamo
+
+En el post y en el carrusel dije que poner precio a un préstamo partiendo del Tesoro en vez
+del swap le carga 40 pb de más. Lo simplifiqué de más. Un banco no se fondea a la tasa del
+Tesoro, y el spread de crédito se ajusta a la curva de referencia que se use. Lo que sí
+sería un error es comparar un "Tesoro + X" con un "swap + Y" sin ajustar la diferencia
+entre las dos curvas: ahí es donde estos 40 pb pesan.
+
 Referencias: Jermann (2020), *Negative Swap Spreads and Limited Arbitrage*, Review of
 Financial Studies; Du, Hébert y Li (2023), *Intermediary Balance Sheets and the Treasury
-Yield Curve*, Journal of Financial Economics.
+Yield Curve*, Journal of Financial Economics; Klingler y Sundaresan (2019), *An Explanation
+of Negative Swap Spreads: Demand for Duration from Underfunded Pension Plans*, Journal of
+Finance 74(2).
 
 Los datos de Eris no se incluyen en el repositorio; `src/bajar_eris.py` los descarga.
 
