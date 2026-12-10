@@ -1,6 +1,6 @@
 # ¿Qué tan bien se puede armar la curva del Tesoro con todo el mercado?
 
-[![pruebas](https://github.com/FValeraJ/banco-tesoreria/actions/workflows/pruebas.yml/badge.svg)](https://github.com/FValeraJ/banco-tesoreria/actions/workflows/pruebas.yml)
+[![pruebas](https://github.com/FValeraJ/tesoro-vs-swap-sofr/actions/workflows/pruebas.yml/badge.svg)](https://github.com/FValeraJ/tesoro-vs-swap-sofr/actions/workflows/pruebas.yml)
 
 **La curva del dólar título por título, 2010–2026, validada contra la de la Reserva Federal y comparada con la curva swap SOFR.**
 
